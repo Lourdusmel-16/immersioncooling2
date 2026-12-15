@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boiling models with more fluids</title>
+<meta name="claude:search" content="Part 2 of a clean, journal-style research note on boiling heat transfer. A slider, play button and series toggles show how a machine-learning model's error on an unseen fluid falls as it trains on more different fluids, compared with a 1984 formula. A second chart with a switch tests putting the formula into a neural network. Turquoise header, frosted glass panels over a soft gradient, and serif headings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<style>
+/* layout: journal-style research note on white; serif headings, hairline rules, numbered sections and figures */
+:root{--paper:#FFFFFF;--wash:#E8F5F5;--ink:#0B2F33;--muted:#4A686B;--rule:#C6DCDD;--blue:#0A7F88;--blue-l:#9FD6D9;--teal:#3B5BA9;--orange:#D9581B;--serif:'Newsreader',Georgia,'Times New Roman',serif;--sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{background:#EAF5F5}
+body{margin:0;background-color:#EAF5F5;background-image:linear-gradient(rgba(10,127,136,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(10,127,136,.09) 1px,transparent 1px);background-size:34px 34px;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.62}
+h1,h2{font-family:var(--serif);text-wrap:balance;line-height:1.2;margin:0;font-weight:600}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.col{max-width:820px;margin:0 auto;padding:0 22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<style>
+.bar{border-bottom:1px solid var(--rule);font-size:13.5px;color:var(--muted);letter-spacing:.02em}
+.bar .col{display:flex;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.bar b{color:var(--ink);font-weight:600}
+.title{padding:44px 0 8px}
+.title h1{font-size:clamp(30px,5.2vw,44px);font-weight:700;letter-spacing:-.01em}
+.byline{margin:16px 0 0;font-size:15px;color:var(--muted)}
+.summary{margin:26px 0 0;padding:18px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:18.5px;line-height:1.6}
+.summary b{font-family:var(--serif);font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);display:block;margin-bottom:6px;font-weight:600}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 6px;padding:22px 0}
+.keys div{padding:0 18px;border-left:1px solid var(--rule)}
+.keys div:first-child{border-left:0;padding-left:0}
+.keys b{display:block;font-family:var(--serif);font-size:38px;font-weight:600;line-height:1.1;color:var(--blue)}
+.keys .o b{color:var(--orange)}
+.keys span{display:block;margin-top:6px;font-size:14.5px;color:var(--muted);line-height:1.4}
+@media (max-width:640px){.keys{grid-template-columns:1fr;gap:16px}.keys div{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:14px}.keys div:first-child{border-top:0;padding-top:0}}
+section{padding:34px 0 6px}
+section h2{font-size:25px;margin-bottom:12px}
+section h2 i{font-style:normal;color:var(--blue);margin-right:10px;font-weight:600}
+section p{margin:0 0 14px;max-width:68ch}
+.data{display:flex;flex-wrap:wrap;gap:6px 26px;margin:16px 0 0;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:15.5px}
+.data b{font-family:var(--serif);font-size:20px;color:var(--blue);margin-right:5px}
+figure{margin:22px 0 6px;padding:0}
+.fig{border:1px solid var(--rule);background:var(--paper);padding:14px 16px 6px;overflow-x:visible}.sv{overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:540px;height:auto}
+figcaption{margin:10px 0 0;font-size:14.5px;color:var(--muted);max-width:74ch}
+figcaption b{color:var(--ink);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--rule);margin:0 0 12px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--paper);border:0;border-right:1px solid var(--rule);padding:7px 14px;cursor:pointer;transition:background .2s,color .2s}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--wash)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.ctlrow{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 12px;font-size:14.5px}
+.ctlrow label{color:var(--muted)}
+.chk{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:600}
+.chk input{accent-color:var(--blue);width:16px;height:16px}
+.chk i{width:18px;height:3px;display:inline-block}
+input[type=range]{width:210px;accent-color:var(--blue)}
+.play{font:inherit;font-size:14.5px;font-weight:600;border:1px solid var(--blue);color:var(--blue);background:#fff;padding:6px 14px;cursor:pointer}
+.play:hover{background:var(--wash)}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.fl button,.fl span{font:inherit;font-size:14.5px;padding:7px 13px;border:1px solid var(--rule);background:var(--wash);color:var(--muted)}
+.fl button{cursor:pointer;font-weight:600;color:var(--ink);background:#fff;border-color:var(--blue);transition:background .2s,color .2s}
+.fl button:hover{background:var(--wash)}
+.fl button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.read{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.read div{padding:10px 14px;border-left:1px solid var(--rule)}
+.read div:first-child{border-left:0;padding-left:0}
+.read small{display:block;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.read b{font-family:var(--serif);font-size:23px;font-weight:600}
+@media (max-width:640px){.read{grid-template-columns:repeat(2,1fr)}.read div:nth-child(3){border-left:0;padding-left:0}}
+.tt{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.4;padding:7px 10px;max-width:240px;opacity:0;transition:opacity .12s}
+details{margin:12px 0 0;font-size:15px}
+details summary{cursor:pointer;color:var(--blue);font-weight:600}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:6px 16px 6px 0;text-align:left}
+th{font-weight:600;color:var(--muted)}
+ul.pts{margin:0;padding-left:20px;max-width:68ch}
+ul.pts li{margin:0 0 9px}
+.notes{margin-top:30px;padding:16px 0 0;border-top:1px solid var(--rule);font-size:15px;color:var(--muted)}
+.notes h2{font-size:15px;font-family:var(--sans);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;color:var(--ink)}
+.notes ul{margin:0;padding-left:20px;max-width:74ch}
+.notes li{margin:0 0 5px}
+footer{margin-top:44px;border-top:1px solid var(--rule);background:var(--wash);padding:26px 0 36px;font-size:15.5px}
+footer h2{font-size:19px;margin-bottom:6px}
+footer p{margin:0 0 5px}
+</style>
+<style>
+.band{background:#0A7F88;color:#fff;padding:0 0 38px}
+.band .topline{display:flex;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:30px;font-size:14px;font-weight:500;letter-spacing:.02em;color:#D5F1F2}
+.band .topline a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.6)}
+.band .kick{margin:0 0 14px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.11em;color:#BFE9EB}
+.band h1{color:#fff;font-size:clamp(32px,5.2vw,50px);font-weight:600;letter-spacing:-.012em;max-width:20ch}
+.band .sum{margin:18px 0 0;max-width:62ch;font-size:18.5px;line-height:1.55;color:#EAF9F9}
+.band .byline{margin:20px 0 0;font-size:13.5px;color:#BFE9EB}
+main.col{background:#fff;max-width:900px;border-left:1px solid var(--rule);border-right:1px solid var(--rule);padding:0 36px 34px}
+@media (max-width:600px){main.col{padding:0 18px 26px}}
+section h2 i{font-family:var(--sans);font-size:15px;font-weight:600;display:inline-block;margin-right:12px;padding:2px 8px;background:var(--wash);color:var(--blue)}
+.seg button[aria-pressed="true"],.fl button[aria-pressed="true"]{background:var(--blue)}
+.fl button{border-color:var(--blue)}
+footer{background:#0B3C42;color:#D5F1F2;border-top:0}
+footer h2{color:#fff}footer a{color:#9DE5E8}
+.keys{padding:26px 0}
+</style>
+<style>
+/* glassmorphism: frosted translucent panels over a soft turquoise, lavender and rose gradient */
+html{background:#E2F5F5}
+body{background:radial-gradient(640px 460px at 10% 6%,#7FE3E6 0,transparent 62%),radial-gradient(720px 520px at 92% 16%,#CDBBFF 0,transparent 62%),radial-gradient(640px 520px at 78% 88%,#FFC9DC 0,transparent 62%),radial-gradient(720px 520px at 4% 82%,#8CD9F7 0,transparent 62%),#E2F5F5;background-attachment:fixed}
+.blob{position:fixed;z-index:-1;border-radius:50%;filter:blur(46px);opacity:.55;animation:drift 18s ease-in-out infinite}
+.b1{width:340px;height:340px;background:#5FD6D9;left:-90px;top:30%}
+.b2{width:300px;height:300px;background:#B9A6FF;right:-70px;top:52%;animation-delay:-6s}
+.b3{width:260px;height:260px;background:#FFB7CF;left:40%;bottom:-100px;animation-delay:-11s}
+@keyframes drift{50%{transform:translate(34px,-28px) scale(1.08)}}
+*,*::before,*::after{box-sizing:border-box}
+.col,main.col,.band .col,footer .col{max-width:min(1400px,94vw)}
+
+section p,ul.pts,.notes ul,figcaption{max-width:110ch}
+.band h1{font-size:clamp(34px,4.4vw,58px)}
+@media (min-width:1500px){html{font-size:17.5px}}
+main.col{background:transparent;border:0;padding:0 22px 34px}
+.band h1{max-width:26ch}.band .sum{max-width:80ch}
+.band{background:linear-gradient(135deg,rgba(10,127,136,.95),rgba(20,168,176,.88));border-radius:0 0 34px 34px;box-shadow:0 14px 40px rgba(10,127,136,.28)}
+.keys{gap:14px;padding:22px 0 8px}
+.keys div,.keys div:first-child{padding:16px 20px;border:1px solid rgba(255,255,255,.75);border-radius:22px;background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 8px 28px rgba(10,127,136,.14),inset 0 1px 0 rgba(255,255,255,.85)}
+section{margin:16px 0;padding:28px 30px 20px;border:1px solid rgba(255,255,255,.75);border-radius:28px;background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 10px 34px rgba(10,127,136,.15),inset 0 1px 0 rgba(255,255,255,.85)}
+@media (max-width:600px){section{padding:22px 18px 14px;border-radius:22px}}
+.fig{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(10,127,136,.10)}
+.seg{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:3px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.seg button{border:0;border-radius:999px;background:transparent}
+.fl button,.fl span{border-radius:999px}
+.fl span{background:rgba(255,255,255,.4)}
+.play{border-radius:999px;background:rgba(255,255,255,.7)}
+.read{border:0;gap:10px}
+.read div,.read div:first-child{padding:10px 14px;border:1px solid rgba(255,255,255,.85);border-radius:16px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.data{border-color:rgba(10,127,136,.18)}
+.notes{color:#3A5558}
+.tt{border-radius:12px;background:rgba(11,47,51,.92);backdrop-filter:blur(6px)}
+footer{margin-top:30px}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+</style>
+<header class="band"><div class="col">
+  <div class="topline"><span>Lourdus Rogin Melkrin S</span><a href="#contact">Say hello</a></div>
+  <p class="kick">Pool boiling · Training-set variety · Physics in the loss</p>
+  <h1>What happens when the model sees more fluids?</h1>
+  <p class="sum">In part 1, a 1984 correlation (Cooper) edged out machine learning on fluids the model had never seen. Here I look at how the error changes as the model is trained on more different fluids, and at one further test: putting the correlation into the loss function of a neural network.</p>
+  <p class="byline">IIT (ISM) Dhanbad · Independent side project · Draft, not peer-reviewed · Part 2 of 2</p>
+</div></header>
+<main class="col">
+<div class="keys"><div><b>87% → 36%</b><span>Pure ML error on an unseen fluid, from 1 to 4 training fluids</span></div><div class="o"><b>31%</b><span>Error of the 1984 formula (Cooper), still ahead of pure ML at 4 fluids</span></div><div><b>43% vs 87%</b><span>With one fluid: same number of rows from all fluids, against one fluid only</span></div></div>
+<section>
+  <h2><i>1</i>Where part 1 left off</h2>
+  <p>Part 1 held out one whole fluid, trained on the others and predicted the missing one. On a new fluid, a pure ML model had about 34% error against 31% for the Cooper formula, and hybrids built on Cooper did not beat it.</p>
+  <p>The same experiment showed something else: the error on the unseen fluid depended strongly on how many different fluids the model had been trained on.</p>
+  <div class="data"><span><b>1,651</b>data points</span><span><b>13</b>published papers</span><span><b>9</b>fluids</span><span><b>10</b>laboratories</span></div>
+</section>
+<section>
+  <h2><i>2</i>Result: variety helps, volume does not</h2>
+  <p>I trained on 1, 2, 3 and then 4 different fluids and tested on a fluid that was left out. As a control, I also gave the model the same number of rows drawn from all fluids.</p>
+  <figure>
+    <div class="ctlrow">
+      <label for="kk">Fluids in training</label><input id="kk" type="range" min="1" max="4" step="1" value="4"><button class="play" id="play">Play</button>
+      <label class="chk"><input type="checkbox" id="s0" checked><i style="background:#0A7F88"></i>Pure ML</label>
+      <label class="chk"><input type="checkbox" id="s1"><i style="background:#3B5BA9"></i>Cooper + ML hybrid</label>
+      <label class="chk"><input type="checkbox" id="s2" checked><i style="background:repeating-linear-gradient(90deg,#0A7F88 0 5px,transparent 5px 8px)"></i>Same rows from all fluids</label>
+    </div>
+    <div class="fig">
+      <svg id="c2" viewBox="0 0 760 350" role="img" aria-labelledby="c2t c2d"><title id="c2t">Error against the number of training fluids</title><desc id="c2d">Pure ML error falls from 87% with one fluid to 49%, 40% and 36% with four. The same number of rows from all fluids gives 43%, 37%, 35% and 33%. The hybrid goes from 38% to 33%. Cooper stays at 31%.</desc></svg>
+    </div>
+    <figcaption><b>Figure 1.</b> Average error on the held-out fluid against the number of different fluids in training. Average of four test fluids (Water, HFE-7100, Novec 649, FC-72); the pattern is not identical for every fluid. Drag the slider or press Play; hover a point for its value.</figcaption>
+    <div class="read" aria-live="polite"><div><small>Fluids in training</small><b id="r1">4</b></div><div><small>Pure ML</small><b id="r2" style="color:#0A7F88">36%</b></div><div><small>Same rows, all fluids</small><b id="r3" style="color:#0A7F88">33%</b></div><div><small>Gap to Cooper (31%)</small><b id="r4" style="color:#D9581B">+5 pts</b></div></div>
+  </figure>
+  <details><summary>Show the table</summary><div class="tw"><table>
+    <tr><th>Fluids in training</th><th>Pure ML</th><th>Hybrid</th><th>Same rows, all fluids (pure ML)</th><th>Cooper</th></tr>
+    <tr><td>1</td><td>87%</td><td>38%</td><td>43%</td><td>31%</td></tr><tr><td>2</td><td>49%</td><td>35%</td><td>37%</td><td>31%</td></tr>
+    <tr><td>3</td><td>40%</td><td>34%</td><td>35%</td><td>31%</td></tr><tr><td>4</td><td>36%</td><td>33%</td><td>33%</td><td>31%</td></tr></table></div></details>
+</section>
+<section>
+  <h2><i>3</i>One more test: physics in the loss</h2>
+  <p>I added Cooper's formula to a neural network's loss function, so that the network is penalised when it strays from the formula. Switch between a new laboratory and a new fluid.</p>
+  <figure>
+    <div class="seg" role="group" aria-label="Choose the test"><button data-t="lab" aria-pressed="true">New laboratory</button><button data-t="fluid" aria-pressed="false">New fluid</button></div>
+    <div class="fig">
+      <svg id="c3" viewBox="0 0 760 314" role="img" aria-labelledby="c3t c3d"><title id="c3t">Neural network with Cooper in the loss</title><desc id="c3d">New laboratory: plain network 78%, with Cooper in the loss 32%, Cooper 33%. New fluid: plain network 1347%, with Cooper in the loss 738%, Cooper 31%; bars capped at 100%.</desc></svg>
+    </div>
+    <figcaption id="c3cap"><b>Figure 2.</b> New laboratory (leave one laboratory out): average error, lower is better.</figcaption>
+  </figure>
+  <p id="c3txt" style="margin-top:14px">For a new laboratory it worked: the error fell from about 78% to 32%, about the same as Cooper itself (33%).</p>
+</section>
+<section>
+  <h2><i>4</i>A check on four new papers</h2>
+  <p>After the dataset was built I added four more papers that the models had never seen (109 data points, for fluids already in the study). I trained on the original 1,651 points and tested on these. This is a new-laboratory test, not a new-fluid test.</p>
+  <figure>
+    <div class="fig"><svg id="c4" viewBox="0 0 900 310" role="img" aria-labelledby="c4t c4d" style="width:100%;height:auto;display:block"><title id="c4t">Check on four new papers</title><desc id="c4d">Average error on new papers: HFE-7100: Cooper 36%, pure ML 16%, hybrid 16%; Water: Cooper 9%, pure ML 24%, hybrid 24%; Novec 649: Cooper 44%, pure ML 41%, hybrid 42%.</desc><line x1="76" x2="880" y1="236.0" y2="236.0" stroke="#cfe3e4" stroke-width="1"/><text x="68" y="240.0" text-anchor="end" font-size="13" fill="#4a6568">0%</text><line x1="76" x2="880" y1="172.66666666666669" y2="172.66666666666669" stroke="#cfe3e4" stroke-width="1"/><text x="68" y="176.66666666666669" text-anchor="end" font-size="13" fill="#4a6568">20%</text><line x1="76" x2="880" y1="109.33333333333334" y2="109.33333333333334" stroke="#cfe3e4" stroke-width="1"/><text x="68" y="113.33333333333334" text-anchor="end" font-size="13" fill="#4a6568">40%</text><line x1="76" x2="880" y1="46.0" y2="46.0" stroke="#cfe3e4" stroke-width="1"/><text x="68" y="50.0" text-anchor="end" font-size="13" fill="#4a6568">60%</text><text transform="translate(18 141.0) rotate(-90)" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0B2F33">Average error on new papers (%)</text><g><title>HFE-7100 · Cooper formula: 35.9%</title><rect x="115.0" y="122.3" width="58" height="113.7" rx="4" fill="#D9581B"/></g><text x="144.0" y="115.3" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">36%</text><g><title>HFE-7100 · Pure ML: 16.4%</title><rect x="181.0" y="184.1" width="58" height="51.9" rx="4" fill="#0A7F88"/></g><text x="210.0" y="177.1" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">16%</text><g><title>HFE-7100 · Cooper + ML hybrid: 16.4%</title><rect x="247.0" y="184.2" width="58" height="51.8" rx="4" fill="#3B5BA9"/></g><text x="276.0" y="177.2" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">16%</text><text x="210.0" y="258" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0B2F33">HFE-7100</text><text x="210.0" y="276" text-anchor="middle" font-size="12.5" fill="#4a6568">60 points</text><g><title>Water · Cooper formula: 9.3%</title><rect x="383.0" y="206.7" width="58" height="29.3" rx="4" fill="#D9581B"/></g><text x="412.0" y="199.7" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">9%</text><g><title>Water · Pure ML: 24.3%</title><rect x="449.0" y="159.1" width="58" height="76.9" rx="4" fill="#0A7F88"/></g><text x="478.0" y="152.1" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">24%</text><g><title>Water · Cooper + ML hybrid: 23.7%</title><rect x="515.0" y="161.0" width="58" height="75.0" rx="4" fill="#3B5BA9"/></g><text x="544.0" y="154.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">24%</text><text x="478.0" y="258" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0B2F33">Water</text><text x="478.0" y="276" text-anchor="middle" font-size="12.5" fill="#4a6568">24 points</text><g><title>Novec 649 · Cooper formula: 44.1%</title><rect x="651.0" y="96.2" width="58" height="139.8" rx="4" fill="#D9581B"/></g><text x="680.0" y="89.2" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">44%</text><g><title>Novec 649 · Pure ML: 40.9%</title><rect x="717.0" y="106.4" width="58" height="129.6" rx="4" fill="#0A7F88"/></g><text x="746.0" y="99.4" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">41%</text><g><title>Novec 649 · Cooper + ML hybrid: 42.0%</title><rect x="783.0" y="103.0" width="58" height="133.0" rx="4" fill="#3B5BA9"/></g><text x="812.0" y="96.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2F33">42%</text><text x="746.0" y="258" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0B2F33">Novec 649</text><text x="746.0" y="276" text-anchor="middle" font-size="12.5" fill="#4a6568">25 points</text><line x1="76" x2="880" y1="236" y2="236" stroke="#7aa3a6"/><rect x="76" y="12" width="14" height="14" rx="3" fill="#D9581B"/><text x="96" y="24" font-size="13.5" fill="#0B2F33">Cooper formula</text><rect x="266" y="12" width="14" height="14" rx="3" fill="#0A7F88"/><text x="286" y="24" font-size="13.5" fill="#0B2F33">Pure ML</text><rect x="456" y="12" width="14" height="14" rx="3" fill="#3B5BA9"/><text x="476" y="24" font-size="13.5" fill="#0B2F33">Cooper + ML hybrid</text></svg></div>
+    <figcaption><b>Figure 3.</b> Average error on the new papers (lower is better), average of 3 runs. HFE-7100: two papers; Water: one paper; Novec 649: two papers.</figcaption>
+  </figure>
+  <p style="margin-top:14px">Averaged over all 109 points the error was Cooper 32%, pure ML 24%, hybrid 24%. ML was clearly better for HFE-7100, Cooper was clearly better for Water, and all three were poor for Novec 649. No single model wins everywhere. With only 109 points from four papers, treat this as a hint, not a result.</p>
+</section>
+<section>
+  <h2><i>5</i>What this means</h2>
+  <ul class="pts">
+    <li>For ML on a new coolant, the variety of fluids in the training data matters more than the number of rows.</li>
+    <li>Even with four fluids, pure ML has not passed the 1984 formula on unseen fluids; the hybrid is about level with it.</li>
+    <li>Putting physics in the loss fixed a new laboratory but not a new fluid. To extrapolate, the physics probably has to be part of the model structure.</li>
+  </ul>
+  <div class="notes"><h2>Limits of this study</h2><ul>
+    <li>Only four fluids were used as test cases, and half of the data comes from one laboratory.</li>
+    <li>The check on new papers has only 109 points from four papers.</li>
+    <li>The data points were read from published graphs, so they carry reading error.</li>
+    <li>Most rows are for fluids heavier than the stated molar-mass range of the formula (up to 200 g/mol). Its error was not larger there, but this is outside the range it was designed for.</li>
+    <li>The neural-network test uses one small network and one set of settings, so it does not rule out other physics-informed designs.</li>
+    <li>This is a draft side project and has not been peer-reviewed.</li></ul></div>
+</section>
+</main>
+<footer id="contact"><div class="col">
+  <h2>Full report</h2>
+  <p>Part 1 and the full report with the supplementary material are available on request: <strong>melkrin.16@gmail.com</strong></p>
+  <p><a href="https://www.linkedin.com/in/lourdus-rogin-melkrin-s">Lourdus Rogin Melkrin S on LinkedIn</a></p>
+</div></footer>
+<div class="tt" id="tt" role="status"></div>
+<script>
+const W=Math.max(640,Math.min(1040,Math.round(((document.querySelector('.fig')||document.body).clientWidth||800)-34)));document.querySelectorAll('.fig svg:not(#c4)').forEach(v=>{const w=document.createElement('div');w.className='sv';v.parentNode.insertBefore(w,v);w.appendChild(v);const p=v.getAttribute('viewBox').split(' ');v.setAttribute('viewBox','0 0 '+W+' '+p[3])});
+const BL='#0A7F88',BLL='#9FD6D9',TE='#3B5BA9',OR='#D9581B',INK='#0B2F33',MU='#4A686B',RU='#C6DCDD';
+const NS='http://www.w3.org/2000/svg';
+function el(p,n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e}
+const TT=document.getElementById('tt');
+function showTip(ev,html){TT.innerHTML=html;TT.style.opacity=1;const w=TT.offsetWidth;let x=ev.clientX+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;TT.style.left=x+'px';TT.style.top=(ev.clientY+14)+'px'}
+function hideTip(){TT.style.opacity=0}
+function tween(from,to,ms,fn){const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);fn(from.map((a,i)=>a+(to[i]-a)*e));if(k<1)requestAnimationFrame(f)})(t0)}
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* play an entrance animation once, when a chart scrolls into view (charts already in view stay as drawn) */
+function onView(node,fn){if(reduce||!('IntersectionObserver' in window))return;const r=node.getBoundingClientRect();if(r.top<innerHeight*.8)return;
+  fn(0);const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();fn(1)}},{threshold:.35});io.observe(node)}
+function ytitle(s,y0,y1,t){el(s,'text',{transform:'translate(15 '+((y0+y1)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'font-weight':600,fill:MU},t)}
+function xtitle(s,x,y,t){el(s,'text',{x,y,'text-anchor':'middle','font-size':13,'font-weight':600,fill:MU},t)}
+function grid(s,L,R,y,ticks,suffix){ticks.forEach(v=>{el(s,'line',{x1:L,x2:R,y1:y(v),y2:y(v),stroke:RU,'stroke-width':v===0?1.5:1});el(s,'text',{x:L-10,y:y(v)+4,'text-anchor':'end','font-size':13,fill:MU},v+suffix)})}
+(function(){/* Figure 1: error against number of training fluids */
+  const s=document.getElementById('c2'),L=70,R=W-30,T=50,B=270,ymax=100,y=v=>B-(v/ymax)*(B-T),x=k=>L+34+(k-1)*((R-L-68)/3);
+  grid(s,L,R,y,[0,20,40,60,80,100],'%');ytitle(s,50,270,'Average error on held-out fluid (%)');
+  [1,2,3,4].forEach(k=>el(s,'text',{x:x(k),y:B+24,'text-anchor':'middle','font-size':14,fill:INK},k));
+  el(s,'text',{x:(L+R)/2,y:B+48,'text-anchor':'middle','font-size':13.5,fill:MU},'Number of different fluids in training');
+  const CO=31.1;
+  const S=[{n:'Pure ML',c:BL,v:[86.8,49.2,40.0,36.2],dash:false,on:true},{n:'Cooper + ML hybrid',c:TE,v:[37.5,34.7,33.7,32.7],dash:false,on:false},{n:'Same rows from all fluids (pure ML)',c:BL,v:[42.6,37.1,34.8,33.4],dash:true,on:true}];
+  el(s,'line',{x1:L,x2:R,y1:y(CO),y2:y(CO),stroke:OR,'stroke-width':2,'stroke-dasharray':'2 5'});
+  el(s,'text',{x:R,y:y(CO)+19,'text-anchor':'end','font-size':14,'font-weight':600,fill:OR},'Cooper formula 31%');
+  const guide=el(s,'line',{x1:x(4),x2:x(4),y1:T-6,y2:B,stroke:INK,'stroke-opacity':.25,'stroke-width':1.5});
+  S.forEach((o,si)=>{o.g=el(s,'g',{});o.g.style.transition='opacity .25s';
+    o.pl=el(o.g,'polyline',{points:o.v.map((v,i)=>x(i+1)+','+y(v)).join(' '),fill:'none',stroke:o.c,'stroke-width':o.dash?2.4:3.4,'stroke-dasharray':o.dash?'7 5':'none','stroke-linejoin':'round'});
+    o.d=o.v.map((v,i)=>{const sq=si===1;const c=el(o.g,sq?'rect':'circle',sq?{x:x(i+1)-5.5,y:y(v)-5.5,width:11,height:11,fill:o.c}:{cx:x(i+1),cy:y(v),r:o.dash?4.5:6,fill:o.dash?'#fff':o.c,stroke:o.c,'stroke-width':2.2});return c});
+    o.t=o.v.map((v,i)=>el(o.g,'text',{x:x(i+1)+(i?11:13),y:y(v)-11,'font-size':15,'font-weight':700,fill:o.c,'display':(o.dash||si===1)?'none':'inline'},Math.round(v)+'%'));
+    o.g.style.display=o.on?'inline':'none'});
+  /* hover: nearest k */
+  const hit=el(s,'rect',{x:L,y:T-10,width:R-L,height:B-T+10,fill:'transparent'});
+  hit.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect(),px=(e.clientX-r.left)*(W/r.width);let k=1,best=1e9;for(let i=1;i<=4;i++){const d=Math.abs(px-x(i));if(d<best){best=d;k=i}}
+    let h='<b>'+k+' fluid'+(k>1?'s':'')+' in training</b>';S.forEach(o=>{if(o.on)h+='<br>'+o.n+': '+o.v[k-1].toFixed(1)+'%'});h+='<br>Cooper formula: 31.1%';showTip(e,h)});
+  hit.addEventListener('pointerleave',hideTip);
+  const sl=document.getElementById('kk'),pl=document.getElementById('play');
+  function show(k){guide.setAttribute('x1',x(k));guide.setAttribute('x2',x(k));
+    S.forEach(o=>{o.d.forEach((d,i)=>{d.style.opacity=i+1<=k?1:.3});o.t.forEach((t,i)=>t.style.opacity=i+1<=k?1:.25)});
+    document.getElementById('r1').textContent=k;document.getElementById('r2').textContent=Math.round(S[0].v[k-1])+'%';document.getElementById('r3').textContent=Math.round(S[2].v[k-1])+'%';
+    const g=S[0].v[k-1]-CO;document.getElementById('r4').textContent=(g>=0?'+':'')+Math.round(g)+' pts'}
+  sl.addEventListener('input',()=>show(+sl.value));show(4);
+  [0,1,2].forEach(i=>document.getElementById('s'+i).addEventListener('change',e=>{S[i].on=e.target.checked;S[i].g.style.display=S[i].on?'inline':'none'}));
+  let timer=null;pl.addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null;pl.textContent='Play';return}
+    pl.textContent='Pause';let k=1;sl.value=1;show(1);timer=setInterval(()=>{k++;if(k>4){clearInterval(timer);timer=null;pl.textContent='Play';return}sl.value=k;show(k)},950)});
+  onView(s,p=>{S.forEach(o=>{const len=o.pl.getTotalLength?o.pl.getTotalLength():600;if(!o.dash){o.pl.style.strokeDasharray=len;o.pl.style.transition=p?'stroke-dashoffset 1.2s ease':'none';o.pl.style.strokeDashoffset=p?0:len}
+      o.g.style.opacity=p?1:(o.dash?0:1);})});
+})();
+(function(){/* Figure 2: physics in the loss */
+  const s=document.getElementById('c3'),L=70,R=W-20,T=40,B=230,ymax=100,y=v=>B-(v/ymax)*(B-T);
+  grid(s,L,R,y,[0,25,50,75,100],'%');ytitle(s,40,230,'Average prediction error (%)');xtitle(s,(L+R)/2,302,'Model');
+  const names=[['Plain neural','network'],['Neural network with','Cooper in the loss'],['Cooper formula','(1984)']],cols=[BLL,BL,OR];
+  const modes={lab:[77.6,32.0,32.6],fluid:[1347,738,31.1]};
+  const gw=(R-L)/3,bw=Math.min(150,Math.round(100*W/760)),rects=[],txt=[];let cur=modes.lab.slice(),mode='lab';
+  names.forEach((n,i)=>{const cx=L+gw*i+gw/2;const r=el(s,'rect',{x:cx-bw/2,width:bw,fill:cols[i]});const t=el(s,'text',{x:cx,'text-anchor':'middle','font-size':18,'font-weight':700,fill:INK});rects.push(r);txt.push(t);
+    el(s,'text',{x:cx,y:B+26,'text-anchor':'middle','font-size':14,'font-weight':600,fill:INK},n[0]);el(s,'text',{x:cx,y:B+44,'text-anchor':'middle','font-size':14,'font-weight':600,fill:INK},n[1])});
+  const full={lab:['Plain network: 78%','With Cooper in the loss: 32%','Cooper formula: 33%'],fluid:['Plain network: 1,347% (bar capped at 100%)','With Cooper in the loss: 738% (bar capped at 100%)','Cooper formula: 31%']};
+  function draw(v){v.forEach((val,i)=>{const h=Math.min(val,ymax),yy=y(h);rects[i].setAttribute('y',yy);rects[i].setAttribute('height',B-yy);txt[i].setAttribute('y',yy-9);txt[i].textContent=(val>=100?'>100%':Math.round(val)+'%')})}
+  function tips(){rects.forEach((r,i)=>{r.onpointermove=e=>showTip(e,full[mode][i]);r.onpointerleave=hideTip})}
+  draw(cur);tips();
+  const tt={lab:'For a new laboratory it worked: the error fell from about 78% to 32%, about the same as Cooper itself (33%).',fluid:'For a new fluid it did not work: the error stays far above Cooper (31%) and blew up on one fluid (HFE-7100). Bars are capped at 100%; the real averages are 1,347% and 738%. The physics term only guides the training points, so nothing controls the network outside the range it was trained on.'};
+  const cp={lab:'<b>Figure 2.</b> New laboratory (leave one laboratory out): average error, lower is better.',fluid:'<b>Figure 2.</b> New fluid (strict leave one fluid out): average error, bars capped at 100%.'};
+  document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));mode=b.dataset.t;
+    if(reduce){cur=modes[mode].slice();draw(cur)}else{const from=cur.slice();tween(from,modes[mode],600,v=>{cur=v;draw(v)})}
+    document.getElementById('c3txt').textContent=tt[mode];document.getElementById('c3cap').innerHTML=cp[mode];tips()}));
+  onView(s,p=>{if(!p){draw([0,0,0])}else tween([0,0,0],modes[mode],800,v=>{cur=v;draw(v)})});
+})();
+</script>
+</body>
+</html>
